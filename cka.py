@@ -1,4 +1,4 @@
-# https://github.com/jayroxis/CKA-similarity
+# CKA similarity, adapted from https://github.com/jayroxis/CKA-similarity
 
 import math
 import torch
@@ -6,14 +6,14 @@ import numpy as np
 
 class CKA(object):
     def __init__(self):
-        pass 
-    
+        pass
+
     def centering(self, K):
         n = K.shape[0]
         unit = np.ones([n, n])
         I = np.eye(n)
         H = I - unit / n
-        return np.dot(np.dot(H, K), H) 
+        return np.dot(np.dot(H, K), H)
 
     def rbf(self, X, sigma=None):
         GX = np.dot(X, X.T)
@@ -24,7 +24,7 @@ class CKA(object):
         KX *= - 0.5 / (sigma * sigma)
         KX = np.exp(KX)
         return KX
- 
+
     def kernel_HSIC(self, X, Y, sigma):
         return np.sum(self.centering(self.rbf(X, sigma)) * self.centering(self.rbf(Y, sigma)))
 
@@ -47,17 +47,17 @@ class CKA(object):
 
         return hsic / (var1 * var2)
 
-    
+
 class CudaCKA(object):
     def __init__(self, device):
         self.device = device
-    
+
     def centering(self, K):
         n = K.shape[0]
         unit = torch.ones([n, n], device=self.device)
         I = torch.eye(n, device=self.device)
         H = I - unit / n
-        return torch.matmul(torch.matmul(H, K), H)  
+        return torch.matmul(torch.matmul(H, K), H)
 
     def rbf(self, X, sigma=None):
         GX = torch.matmul(X, X.T)

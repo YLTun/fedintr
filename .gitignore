@@ -1,0 +1,14 @@
+# Training outputs and client data splits
+output/
+client_data/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store

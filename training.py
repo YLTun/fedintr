@@ -1,6 +1,4 @@
 import os
-import copy
-import collections
 from glob import glob
 from tqdm import tqdm
 
@@ -25,8 +23,8 @@ def get_config(dataset_name):
 
     train_config = {
         'lr': 0.01,                         # [0.01, 0.005]
-        'weight_decay': 0.00001, 
-        'momentum' :0.9,
+        'weight_decay': 0.00001,
+        'momentum': 0.9,
         'rounds': 100,
         'local_epochs': 10,                 # [1, 5, 10, 20, 40]
         'save_interval': 25,
@@ -35,12 +33,16 @@ def get_config(dataset_name):
 
     return data_config[dataset_name], train_config
 
+
+# Temperature for the contrastive loss in MOON.
 def get_config_moon():
     moon_config = {
         'temperature': 0.5,
     }
     return moon_config
 
+
+# Temperature for the contrastive loss and layer-wise weights in FedIntR.
 def get_config_fedir():
     fedir_config = {
         'temperature': 0.5,
@@ -52,11 +54,12 @@ def get_transform(dataset_name, train_set=False, img_size=32):
     """Given dataset name, we get the corresponding transform."""
 
     tf = list()
-    if train_set and dataset_name != 'mnist' and dataset_name != 'svhn' and dataset_name != 'chars74k_fnt_num':
+    # Random horizontal flip for training, except for digit datasets.
+    if train_set and dataset_name not in ('mnist', 'svhn'):
         tf.append(transforms.RandomHorizontalFlip())
 
     tf.extend([
-            transforms.ToTensor(), 
+            transforms.ToTensor(),
             transforms.Resize(img_size),
             transforms.Normalize([0.5], [0.5]),
     ])
@@ -69,20 +72,18 @@ class ImgDataset(Dataset):
         self.img_list = []
         self.label_list = []
         self.label_idx_dict = label_idx_dict
-        
+
         sub_dirs = [f.name for f in os.scandir(parent_dir) if f.is_dir()]
         sub_dirs.sort()
         if self.label_idx_dict is None:
             self.label_idx_dict = {label:idx for idx, label in enumerate(sub_dirs)}
 
         self.classes = self.label_idx_dict.keys()  # To show what classes are in the dataset.
-            
+
         for sub_dir in sub_dirs:
             full_path = os.path.join(parent_dir, sub_dir)
             file_extensions = ['*.JPG', '*.JPEG', '*.jpg', '*.png', '*.PNG']
-            
-            # img_paths = glob(os.path.join(full_path, '*.JPG')) + glob(os.path.join(full_path, '*.jpg'))
-            
+
             img_paths = []
             for extension in file_extensions:
                 img_paths.extend(glob(os.path.join(full_path, extension)))
@@ -91,12 +92,12 @@ class ImgDataset(Dataset):
             labels = [self.label_idx_dict[sub_dir]] * len(img_paths)
             self.img_list += img_paths
             self.label_list += labels
-            
+
         self.transform = transform
-        
+
     def __len__(self):
         return len(self.label_list)
-    
+
     def __getitem__(self, idx):
         img_path = self.img_list[idx]
         image = default_loader(img_path)
@@ -121,7 +122,7 @@ def evaluate_model(model, data_loader, tqdm_desc=None,):
             y = y.to(device)
             y_pred, _ = model(x)
             loss = loss_ce(y_pred, y)
-            
+
             loss_metric.update_state(loss.item())
             acc_metric.update_state(utils.compute_accuracy(y, y_pred))
 

@@ -263,4 +263,3 @@ dependencies:
     - pygame==2.1.2
     - rasterio==1.2.10
     - snuggs==1.4.7
-prefix: /home/yelintun/anaconda3/envs/torch_env
